@@ -1,12 +1,12 @@
 :root {
-  --bg: #120e0b;
-  --panel: #1e1712;
-  --border: #4a3a28;
-  --text: #ecdcb8;
-  --text-dim: #a8946f;
-  --accent: #f2c14e;
-  --hp-full: #d9483b;
-  --hp-empty: #3a2a26;
+  --bg: #061117;
+  --panel: #0e1e25;
+  --border: #27454b;
+  --text: #d9e8e4;
+  --text-dim: #7e9a98;
+  --accent: #f0c75e;
+  --hp-full: #e0564a;
+  --hp-empty: #1b2c31;
 }
 
 * { box-sizing: border-box; }
@@ -71,7 +71,7 @@ html, body {
   height: 14px;
   border-radius: 2px;
   background: var(--hp-empty);
-  border: 1px solid #5b4038;
+  border: 1px solid #35545c;
 }
 .pip.is-full { background: var(--hp-full); border-color: #f08a7d; }
 
@@ -93,7 +93,7 @@ html, body {
 .boss-bar {
   flex: 1 1 auto;
   height: 10px;
-  background: #2a1b18;
+  background: #13262b;
   border: 1px solid var(--border);
   border-radius: 4px;
   overflow: hidden;
@@ -101,7 +101,7 @@ html, body {
 .boss-bar-fill {
   height: 100%;
   width: 100%;
-  background: linear-gradient(#e05a4a, #b03028);
+  background: linear-gradient(#e0705a, #a8342a);
 }
 
 /* ---------- Сцена ---------- */
@@ -120,8 +120,8 @@ html, body {
   display: block;
   touch-action: none;
   border-radius: 6px;
-  background: #1b1724;
-  box-shadow: 0 0 0 1px #3a2f22, 0 8px 24px rgba(0, 0, 0, 0.5);
+  background: #0a161c;
+  box-shadow: 0 0 0 1px #1e3a40, 0 8px 24px rgba(0, 0, 0, 0.6);
 }
 
 /* ---------- Уведомления (DOM-тосты) ---------- */
@@ -143,7 +143,7 @@ html, body {
 
 .notice {
   padding: 4px 12px;
-  background: rgba(14, 10, 6, 0.82);
+  background: rgba(7, 18, 24, 0.9);
   border: 1px solid var(--accent);
   border-radius: 999px;
   color: var(--text);
@@ -166,7 +166,7 @@ html, body {
   transform: translateX(-50%);
   z-index: 4;
   padding: 6px 16px;
-  background: rgba(8, 6, 4, 0.65);
+  background: rgba(6, 14, 18, 0.78);
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 15px;
@@ -183,7 +183,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(8, 6, 4, 0.72);
+  background: rgba(3, 9, 12, 0.8);
 }
 
 .panel {
@@ -221,7 +221,7 @@ html, body {
   justify-content: space-between;
   gap: 18px;
   padding: 3px 0;
-  border-bottom: 1px dashed rgba(120, 96, 64, 0.35);
+  border-bottom: 1px dashed rgba(86, 138, 138, 0.28);
 }
 .panel-stats li:last-child { border-bottom: none; }
 .panel-stats span { color: var(--text-dim); }
@@ -229,7 +229,7 @@ html, body {
 
 .btn-restart {
   padding: 10px 22px;
-  background: #5a3f22;
+  background: #1f3a44;
   color: var(--text);
   border: 1px solid var(--accent);
   border-radius: 8px;
@@ -237,5 +237,5 @@ html, body {
   font-weight: 700;
   cursor: pointer;
 }
-.btn-restart:hover { background: #6d4c29; }
+.btn-restart:hover { background: #2b4f5c; }
 .btn-restart:active { transform: scale(0.97); }

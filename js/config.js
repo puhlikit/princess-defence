@@ -151,6 +151,98 @@
         fallen: 'Суперлучник пал…',
         taken: 'Монстры уносят принцессу…'
       }
+    },
+
+    /*
+     * Палитра отрисовки: тёмное фэнтези, ночная сине-зелёная гамма.
+     * Используется только js/render/renderer.js; на логику и баланс не влияет.
+     */
+    palette: {
+      // фон и укрепление
+      skyTop: '#08141a',
+      skyBottom: '#12262c',
+      moon: 'rgba(190, 220, 215, 0.10)',
+      wall: '#262b31',
+      wallTop: '#313840',
+      wallSeam: 'rgba(0, 0, 0, 0.35)',
+      wallEdge: '#4d565f',
+      defenseLine: 'rgba(140, 190, 180, 0.18)',
+      archerLine: 'rgba(140, 190, 180, 0.09)',
+
+      // принцесса
+      princessDress: '#d95f9f',
+      princessBody: '#f29ac4',
+      crown: '#f4c84e',
+
+      // Суперлучник: рыцарь с луком
+      knightArmor: '#3d6fa6',
+      knightArmorDark: '#294f7a',
+      knightHelmet: '#7fa7cf',
+      knightVisor: '#0a141c',
+      knightCloak: '#26445f',
+      bow: '#e2b96a',
+      bowString: 'rgba(240, 240, 220, 0.55)',
+
+      // союзники
+      ally: { mage: '#8a63d8', shooter: '#2fa38f', javelin: '#d9862f' },
+      allyDetail: { mage: '#c4a8ff', shooter: '#7fe0c8', javelin: '#ffc27a' },
+      allyLetter: '#fff6e0',
+      allyLetterOutline: 'rgba(0, 0, 0, 0.75)',
+
+      // клетка и бокс прокачки
+      cageBg: 'rgba(4, 12, 16, 0.62)',
+      cageBars: '#71838d',
+      cageBarsDark: '#3c4a52',
+      upgradeBox: '#c8952f',
+      upgradeBoxLid: '#e6b64a',
+      upgradeBoxEdge: '#6a4a18',
+      upgradeMark: '#fff0c0',
+
+      // колба с грифоном
+      flaskGlass: 'rgba(120, 205, 200, 0.26)',
+      flaskEdge: '#9fe0d8',
+      flaskShine: 'rgba(225, 250, 246, 0.5)',
+      flaskGriffin: '#f0e2a8',
+
+      // гоблины и боссы
+      goblin: '#69b844',
+      goblinDark: '#3f7a2c',
+      goblinEar: '#4f9331',
+      goblinFang: '#e8f0d0',
+      goblinEye: '#1a2a10',
+      bossGoblin: '#357a2c',
+      bossGoblinDark: '#224f1c',
+      bossGoblinEye: '#ff7a52',
+      clubWood: '#7a5a36',
+      clubHead: '#9c7a4e',
+      dragon: '#c23b2e',
+      dragonDark: '#7d1f1a',
+      dragonWing: '#9c2c22',
+      dragonBelly: '#e07a4a',
+      dragonEye: '#ffe36a',
+
+      // грифон (эффект)
+      griffinBody: '#f0d98c',
+      griffinWing: '#c2a24e',
+      griffinBeak: '#e8893a',
+      griffinEye: '#3a2c10',
+
+      // снаряды
+      arrowShaft: '#eadfae',
+      arrowTip: '#d3dbe2',
+      arrowFletch: '#d05a4a',
+      orbCore: '#f0e6ff',
+      orbGlow: 'rgba(180, 140, 255, 0.4)',
+      spearShaft: '#e0b070',
+      spearTip: '#d6dee6',
+
+      // эффекты и полосы HP
+      explosionRing: '#b48cff',
+      explosionFlash: '#efe4ff',
+      danger: '#ff5b4d',
+      heal: '#8ef58f',
+      hpBack: 'rgba(0, 0, 0, 0.6)',
+      hpFill: '#e0564a'
     }
   };
 })(globalThis.PD = globalThis.PD || {});

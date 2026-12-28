@@ -1,43 +1,12 @@
 /*
- * Отрисовка состояния квадратами. Только читает state, ничего не меняет.
+ * Отрисовка состояния: тёмное фэнтези, силуэты + узнаваемые детали.
+ * Только читает state, ничего не меняет. Палитра — config.palette.
  * Рисует в мировых координатах (трансформация задаётся в canvas.js).
  */
 (function (PD) {
   'use strict';
 
-  var C = {
-    field: '#1b1724',
-    wall: '#33271b',
-    wallEdge: '#5a4630',
-    defenseLine: 'rgba(190,160,90,0.55)',
-    archerLine: 'rgba(120,110,90,0.35)',
-    princess: '#e26fa5',
-    crown: '#f2c14e',
-    superBody: '#3f7fd1',
-    superHelmet: '#d9e0ea',
-    superVisor: '#1d2129',
-    ally: { mage: '#8e67d6', shooter: '#2fae9b', javelin: '#e08a2e' },
-    goblin: '#57a043',
-    bossGoblin: '#2f6b28',
-    dragon: '#c23b2e',
-    monsterBand: 'rgba(0,0,0,0.22)',
-    cageBg: 'rgba(0,0,0,0.35)',
-    cageBars: 'rgba(236,220,184,0.85)',
-    upgradeBox: '#b8862f',
-    upgradeBoxEdge: '#5f4318',
-    upgradeMark: '#fff2c8',
-    flask: 'rgba(143,216,207,0.85)',
-    flaskEdge: '#e3f4f0',
-    shotSuper: '#f7e9a6',
-    shotAlly: { mage: '#b48cff', shooter: '#7fe3d2', javelin: '#ffb066' },
-    hpBack: 'rgba(0,0,0,0.55)',
-    hpFill: '#e0564a',
-    danger: '#ff5b4d',
-    heal: '#8ef58f',
-    griffinBody: '#e8d59a',
-    griffinWing: '#b89a52',
-    griffinEye: '#7a642f'
-  };
+  var C = PD.config.palette;
 
   function fill(ctx, color, x, y, w, h) {
     ctx.fillStyle = color;
@@ -63,39 +32,70 @@
     var cfg = PD.config;
     var W = cfg.world.width;
     var H = cfg.world.height;
-    fill(ctx, C.field, 0, 0, W, H);
+    // Ночное поле: вертикальный градиент глубокой сине-зелёной гаммы
+    var g = ctx.createLinearGradient(0, 0, 0, 690);
+    g.addColorStop(0, C.skyTop);
+    g.addColorStop(1, C.skyBottom);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, 690);
+    // Бледная луна
+    ctx.fillStyle = C.moon;
+    ctx.beginPath();
+    ctx.arc(396, 86, 34, 0, Math.PI * 2);
+    ctx.fill();
+    // Укрепление: тёмно-серый камень
     fill(ctx, C.wall, 0, 690, W, H - 690);
-    fill(ctx, C.wallEdge, 0, 690, W, 3);
+    fill(ctx, C.wallTop, 0, 690, W, 6);
+    fill(ctx, C.wallEdge, 0, 690, W, 2);
+    // Швы кладки
+    ctx.strokeStyle = C.wallSeam;
+    ctx.lineWidth = 2;
+    var y;
+    for (y = 726; y < H; y += 36) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+    for (var i = 0; i < 6; i++) {
+      var bx = 40 + i * 84 + ((i % 2) * 42);
+      ctx.beginPath();
+      ctx.moveTo(bx, 692);
+      ctx.lineTo(bx, H);
+      ctx.stroke();
+    }
+    // Едва заметные линии обороны
     fill(ctx, C.defenseLine, 0, cfg.defenseLineY, W, 2);
     var ay = cfg.superArcher.y + cfg.superArcher.h / 2;
     fill(ctx, C.archerLine, 0, ay, W, 1);
   }
 
-  // Буква на квадрате (союзник, клетка): «М» / «С» / «К».
+  // Буква на квадрате (союзник, клетка): «М» / «С» / «К» — подсказка типа.
   function drawLetter(ctx, text, cx, cy, fontSize, fillColor) {
     ctx.font = 'bold ' + fontSize + 'px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.strokeStyle = C.allyLetterOutline;
     ctx.strokeText(text, cx, cy + 1);
-    ctx.fillStyle = fillColor || '#fff6e0';
+    ctx.fillStyle = fillColor || C.allyLetter;
     ctx.fillText(text, cx, cy + 1);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
   }
 
-  // Клетка с союзником: полупрозрачная решётка, внутри виден союзник (цвет + буква).
+  // Клетка с союзником: тёмная решётка (прутья), внутри — союзник своего типа и цвета.
   function drawCage(ctx, t) {
     var typeCfg = PD.config.allies.types[t.allyType];
     fill(ctx, C.cageBg, t.x, t.y, t.w, t.h);
-    var pad = 6;
+    var pad = 8;
     fill(ctx, C.ally[t.allyType] || C.goblin, t.x + pad, t.y + pad, t.w - pad * 2, t.h - pad * 2);
-    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, t.x + t.w / 2, t.y + t.h / 2, 14);
+    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, t.x + t.w / 2, t.y + t.h / 2 + 1, 13);
 
+    // прутья: рамка + вертикальные + горизонтальная перекладина
     ctx.strokeStyle = C.cageBars;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(t.x + 1, t.y + 1, t.w - 2, t.h - 2);
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(t.x + 1.25, t.y + 1.25, t.w - 2.5, t.h - 2.5);
     var bars = 4;
     for (var i = 1; i < bars; i++) {
       var bx = t.x + (t.w * i) / bars;
@@ -104,27 +104,56 @@
       ctx.lineTo(bx, t.y + t.h - 2);
       ctx.stroke();
     }
-  }
-
-  // Бокс с прокачкой: отдельная моделька — янтарный ящик с шевроном вверх.
-  function drawUpgradeBox(ctx, t) {
-    fill(ctx, C.upgradeBox, t.x, t.y, t.w, t.h);
-    strokeBox(ctx, C.upgradeBoxEdge, t.x, t.y, t.w, t.h, 3);
-    var cx = t.x + t.w / 2;
-    var cy = t.y + t.h / 2;
-    ctx.strokeStyle = C.upgradeMark;
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = C.cageBarsDark;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx - 9, cy + 6);
-    ctx.lineTo(cx, cy - 7);
-    ctx.lineTo(cx + 9, cy + 6);
+    ctx.moveTo(t.x + 2, t.y + t.h / 2);
+    ctx.lineTo(t.x + t.w - 2, t.y + t.h / 2);
     ctx.stroke();
   }
 
+  // Бокс с прокачкой: янтарный сундук с шевроном вверх (заметно отличается от клетки).
+  function drawUpgradeBox(ctx, t) {
+    var cx = t.x + t.w / 2;
+    fill(ctx, C.upgradeBox, t.x, t.y, t.w, t.h);
+    // крышка сундука
+    fill(ctx, C.upgradeBoxLid, t.x + 2, t.y + 2, t.w - 4, 8);
+    strokeBox(ctx, C.upgradeBoxEdge, t.x, t.y, t.w, t.h, 3);
+    fill(ctx, C.upgradeBoxEdge, cx - 4, t.y + 8, 8, 4); // замочная скоба
+    // шеврон вверх
+    var cy = t.y + t.h / 2 + 4;
+    ctx.strokeStyle = C.upgradeMark;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, cy + 5);
+    ctx.lineTo(cx, cy - 7);
+    ctx.lineTo(cx + 9, cy + 5);
+    ctx.stroke();
+  }
+
+  // Колба с грифоном: стеклянный сосуд с бликом и силуэтом грифона внутри.
   function drawFlask(ctx, t) {
-    fill(ctx, C.flask, t.x, t.y, t.w, t.h);
-    strokeBox(ctx, C.flaskEdge, t.x, t.y, t.w, t.h, 2);
-    fill(ctx, C.flaskEdge, t.x + t.w / 2 - 4, t.y - 5, 8, 6); // «горлышко»
+    var x = t.x, y = t.y, w = t.w, h = t.h;
+    fill(ctx, C.flaskGlass, x, y, w, h);
+    strokeBox(ctx, C.flaskEdge, x, y, w, h, 2);
+    fill(ctx, C.flaskEdge, x + w / 2 - 4, y - 5, 8, 6); // «горлышко»
+    fill(ctx, C.flaskShine, x + 4, y + 5, 4, h - 16);  // блик стекла
+    // силуэт грифона внутри: тело + крыло + голова
+    var cx = x + w / 2 + 2;
+    var cy = y + h / 2 + 4;
+    ctx.fillStyle = C.flaskGriffin;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 9, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - 2, cy - 3);
+    ctx.lineTo(cx + 6, cy - 13);
+    ctx.lineTo(cx + 9, cy - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + 9, cy - 4, 3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawTarget(ctx, t) {
@@ -137,36 +166,273 @@
 
   function drawMonster(ctx, m) {
     if (m.dead) return;
-    var color = m.kind === 'dragon' ? C.dragon : (m.kind === 'goblinKing' ? C.bossGoblin : C.goblin);
-    fill(ctx, color, m.x, m.y, m.w, m.h);
-    var band = Math.max(4, m.h * 0.18);
-    fill(ctx, C.monsterBand, m.x, m.y + m.h - band, m.w, band);
-    // Полоска HP над повреждённым гоблином с HP > 1 (чтобы читались «2 попадания»); у боссов полоска в HUD.
-    if (!m.isBoss && m.hp < m.maxHp) drawHpBar(ctx, m.x, m.y - 7, m.w, 4, m.hp / m.maxHp);
+    if (m.kind === 'dragon') drawDragon(ctx, m);
+    else if (m.kind === 'goblinKing') drawBossGoblin(ctx, m);
+    else drawGoblin(ctx, m);
+    // Полоска HP над гоблином с HP > 1 (чтобы читались «2 попадания»); у боссов полоска в HUD.
+    if (!m.isBoss && m.maxHp > 1) drawHpBar(ctx, m.x, m.y - 8, m.w, 4, m.hp / m.maxHp);
   }
 
+  // Гоблин: зелёный, с ушами, глазами и клыками.
+  function drawGoblin(ctx, m) {
+    var x = m.x, y = m.y, w = m.w, h = m.h;
+    fill(ctx, C.goblinEar, x + 1, y - 4, 7, 9);
+    fill(ctx, C.goblinEar, x + w - 8, y - 4, 7, 9);
+    fill(ctx, C.goblin, x, y, w, h);
+    fill(ctx, C.goblinDark, x, y + h - 6, w, 6);
+    fill(ctx, C.goblinEye, x + 6, y + 8, 4, 3);
+    fill(ctx, C.goblinEye, x + w - 10, y + 8, 4, 3);
+    fill(ctx, C.goblinFang, x + 7, y + h - 11, 3, 5);
+    fill(ctx, C.goblinFang, x + w - 10, y + h - 11, 3, 5);
+  }
+
+  // Огромный гоблин-босс: тёмно-зелёный, с рогами-ушами, клыками и дубиной.
+  function drawBossGoblin(ctx, m) {
+    var x = m.x, y = m.y, w = m.w, h = m.h;
+    ctx.fillStyle = C.bossGoblinDark;
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y + 26);
+    ctx.lineTo(x - 4, y + 4);
+    ctx.lineTo(x + 24, y + 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + w - 6, y + 26);
+    ctx.lineTo(x + w + 4, y + 4);
+    ctx.lineTo(x + w - 24, y + 12);
+    ctx.closePath();
+    ctx.fill();
+    fill(ctx, C.bossGoblin, x, y + 10, w, h - 10);
+    fill(ctx, C.bossGoblinDark, x, y + h - 14, w, 14);
+    fill(ctx, C.bossGoblinEye, x + 22, y + 32, 10, 6);
+    fill(ctx, C.bossGoblinEye, x + w - 32, y + 32, 10, 6);
+    fill(ctx, C.goblinFang, x + 26, y + 64, 8, 12);
+    fill(ctx, C.goblinFang, x + w - 34, y + 64, 8, 12);
+    // дубина в руке (справа)
+    ctx.strokeStyle = C.clubWood;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(x + w - 10, y + h - 22);
+    ctx.lineTo(x + w - 2, y + 22);
+    ctx.stroke();
+    ctx.fillStyle = C.clubHead;
+    ctx.beginPath();
+    ctx.arc(x + w - 2, y + 14, 15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Дракон: красный, с крыльями, хвостом и рогами.
+  function drawDragon(ctx, m) {
+    var x = m.x, y = m.y, w = m.w, h = m.h;
+    // крылья
+    ctx.fillStyle = C.dragonWing;
+    ctx.beginPath();
+    ctx.moveTo(x + 22, y + 28);
+    ctx.lineTo(x - 14, y + 4);
+    ctx.lineTo(x - 6, y + 60);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + w - 22, y + 28);
+    ctx.lineTo(x + w + 14, y + 4);
+    ctx.lineTo(x + w + 6, y + 60);
+    ctx.closePath();
+    ctx.fill();
+    // хвост
+    ctx.strokeStyle = C.dragon;
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.moveTo(x + 20, y + h - 20);
+    ctx.quadraticCurveTo(x - 10, y + h - 4, x + 4, y + h - 46);
+    ctx.stroke();
+    // тело и брюхо
+    fill(ctx, C.dragon, x + 14, y + 18, w - 28, h - 30);
+    fill(ctx, C.dragonBelly, x + 36, y + 46, w - 72, h - 60);
+    // голова, глаза, рога
+    fill(ctx, C.dragon, x + w / 2 - 18, y + 2, 36, 24);
+    fill(ctx, C.dragonEye, x + w / 2 - 10, y + 10, 6, 4);
+    fill(ctx, C.dragonEye, x + w / 2 + 4, y + 10, 6, 4);
+    fill(ctx, C.dragonDark, x + w / 2 - 14, y - 6, 5, 10);
+    fill(ctx, C.dragonDark, x + w / 2 + 9, y - 6, 5, 10);
+  }
+
+  // Союзники: разные силуэты по типу (буква М/С/К — подсказка).
   function drawAlly(ctx, a) {
-    fill(ctx, C.ally[a.type] || C.ally.shooter, a.x, a.y, a.w, a.h);
-    // Буква типа: «М» (маг), «С» (стрелок), «К» (метатель копий).
+    var x = a.x, y = a.y, w = a.w, h = a.h;
+    var cx = x + w / 2;
+    var body = C.ally[a.type] || C.ally.shooter;
+    var detail = C.allyDetail[a.type] || C.allyDetail.shooter;
     var typeCfg = PD.config.allies.types[a.type];
-    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, a.x + a.w / 2, a.y + a.h / 2, 16);
+
+    // базовый силуэт
+    fill(ctx, body, x + 3, y + 7, w - 6, h - 7);
+
+    if (a.type === 'mage') {
+      // остроконечная шляпа
+      ctx.fillStyle = detail;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - 2);
+      ctx.lineTo(x + w - 4, y + 12);
+      ctx.lineTo(x + 4, y + 12);
+      ctx.closePath();
+      ctx.fill();
+      // посох с навершием
+      ctx.strokeStyle = detail;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + w - 4, y + 9);
+      ctx.lineTo(x + w - 4, y + h - 1);
+      ctx.stroke();
+      ctx.fillStyle = detail;
+      ctx.beginPath();
+      ctx.arc(x + w - 4, y + 6, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (a.type === 'shooter') {
+      // капюшон
+      ctx.fillStyle = detail;
+      ctx.beginPath();
+      ctx.arc(cx, y + 10, 8, Math.PI, 0);
+      ctx.fill();
+      // арбалет: ложе + дуга
+      ctx.strokeStyle = detail;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 3, y + h - 8);
+      ctx.lineTo(x + w - 3, y + h - 8);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + w - 6, y + h - 14);
+      ctx.lineTo(x + w - 6, y + h - 3);
+      ctx.stroke();
+    } else {
+      // копьё в руке: древко + наконечник
+      ctx.strokeStyle = detail;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x + 4, y + h - 2);
+      ctx.lineTo(x + w - 6, y + 4);
+      ctx.stroke();
+      ctx.fillStyle = detail;
+      ctx.beginPath();
+      ctx.moveTo(x + w - 9, y + 1);
+      ctx.lineTo(x + w - 1, y + 1);
+      ctx.lineTo(x + w - 5, y + 9);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // буква типа: «М» (маг), «С» (стрелок), «К» (метатель копий)
+    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, cx, y + h / 2 + 4, 15);
   }
 
+  // Суперлучник: рыцарь в шлеме — плащ/кольчуга, шлем с прорезью, дуга лука.
   function drawSuperArcher(ctx, sa) {
-    fill(ctx, C.superBody, sa.x, sa.y, sa.w, sa.h);
-    fill(ctx, C.superHelmet, sa.x, sa.y, sa.w, sa.h * 0.42);        // шлем
-    fill(ctx, C.superVisor, sa.x + 6, sa.y + sa.h * 0.14, sa.w - 12, 4); // прорезь
+    var x = sa.x, y = sa.y, w = sa.w, h = sa.h;
+    // плащ за спиной
+    ctx.fillStyle = C.knightCloak;
+    ctx.beginPath();
+    ctx.moveTo(x + 5, y + 13);
+    ctx.lineTo(x + w - 3, y + 13);
+    ctx.lineTo(x + w - 1, y + h - 1);
+    ctx.lineTo(x + 1, y + h - 1);
+    ctx.closePath();
+    ctx.fill();
+    // кольчуга/корпус и пояс
+    fill(ctx, C.knightArmor, x + 7, y + 12, w - 14, h - 12);
+    fill(ctx, C.knightArmorDark, x + 7, y + h - 8, w - 14, 3);
+    // шлем с прорезью
+    fill(ctx, C.knightHelmet, x + 8, y, w - 16, 12);
+    fill(ctx, C.knightVisor, x + 11, y + 4, w - 22, 3);
+    // лук справа: дуга + тетива
+    var bcx = x + w - 4;
+    var bcy = y + 18;
+    var br = 11;
+    var a = 1.15;
+    ctx.strokeStyle = C.bow;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(bcx, bcy, br, -a, a);
+    ctx.stroke();
+    ctx.strokeStyle = C.bowString;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(bcx + br * Math.cos(-a), bcy + br * Math.sin(-a));
+    ctx.lineTo(bcx + br * Math.cos(a), bcy + br * Math.sin(a));
+    ctx.stroke();
   }
 
+  // Принцесса: платье, корпус, голова и корона — у укрепления.
   function drawPrincess(ctx, p) {
-    fill(ctx, C.princess, p.x, p.y, p.w, p.h);
-    fill(ctx, C.crown, p.x + p.w / 2 - 14, p.y - 8, 28, 8);         // корона
+    var x = p.x, y = p.y, w = p.w, h = p.h;
+    var cx = x + w / 2;
+    // платье (трапеция)
+    ctx.fillStyle = C.princessDress;
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, y + 28);
+    ctx.lineTo(cx + 12, y + 28);
+    ctx.lineTo(x + w - 4, y + h);
+    ctx.lineTo(x + 4, y + h);
+    ctx.closePath();
+    ctx.fill();
+    // корпус и голова
+    fill(ctx, C.princessBody, cx - 11, y + 14, 22, 16);
+    ctx.fillStyle = C.princessBody;
+    ctx.beginPath();
+    ctx.arc(cx, y + 9, 9, 0, Math.PI * 2);
+    ctx.fill();
+    // корона: ободок и зубцы
+    fill(ctx, C.crown, cx - 11, y - 3, 22, 6);
+    fill(ctx, C.crown, cx - 11, y - 10, 4, 8);
+    fill(ctx, C.crown, cx - 2, y - 12, 4, 10);
+    fill(ctx, C.crown, cx + 7, y - 10, 4, 8);
   }
 
+  // Снаряды: стрела (древко + наконечник) у Суперлучника и стрелка,
+  // светящийся шар у мага, копьё у метателя копий.
   function drawProjectile(ctx, p) {
     if (p.dead) return;
-    var color = p.owner === 'superArcher' ? C.shotSuper : (C.shotAlly[p.allyType] || '#ffffff');
-    fill(ctx, color, p.x, p.y, p.w, p.h);
+    var cx = p.x + p.w / 2;
+    var top = p.y;
+    var bottom = p.y + p.h;
+
+    if (p.owner === 'ally' && p.allyType === 'mage') {
+      // светящийся шар
+      ctx.fillStyle = C.orbGlow;
+      ctx.beginPath();
+      ctx.arc(cx, p.y + p.h / 2, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = C.orbCore;
+      ctx.beginPath();
+      ctx.arc(cx, p.y + p.h / 2, 6, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (p.owner === 'ally' && p.allyType === 'javelin') {
+      // копьё: древко + наконечник
+      fill(ctx, C.spearShaft, cx - 2, top + 6, 4, p.h - 6);
+      ctx.fillStyle = C.spearTip;
+      ctx.beginPath();
+      ctx.moveTo(cx, top - 2);
+      ctx.lineTo(cx + 5, top + 8);
+      ctx.lineTo(cx - 5, top + 8);
+      ctx.closePath();
+      ctx.fill();
+      return;
+    }
+
+    // стрела: древко, наконечник, оперение
+    fill(ctx, C.arrowShaft, cx - 2, top + 5, 4, p.h - 5);
+    ctx.fillStyle = C.arrowTip;
+    ctx.beginPath();
+    ctx.moveTo(cx, top - 2);
+    ctx.lineTo(cx + 5, top + 7);
+    ctx.lineTo(cx - 5, top + 7);
+    ctx.closePath();
+    ctx.fill();
+    fill(ctx, C.arrowFletch, cx - 4, bottom - 5, 3, 5);
+    fill(ctx, C.arrowFletch, cx + 1, bottom - 5, 3, 5);
   }
 
   function drawEffect(ctx, fx) {
@@ -175,14 +441,16 @@
     if (k > 1) k = 1;
 
     if (fx.kind === 'explosion') {
-      ctx.globalAlpha = k * 0.35;
-      ctx.fillStyle = C.shotAlly.mage;
+      // взрыв мага: кольцо + внутренняя вспышка
+      var flash = fx.radius * (0.5 + 0.3 * (1 - k));
+      ctx.globalAlpha = k * 0.25;
+      ctx.fillStyle = C.explosionFlash;
       ctx.beginPath();
-      ctx.arc(fx.x, fx.y, fx.radius, 0, Math.PI * 2);
+      ctx.arc(fx.x, fx.y, flash, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = k;
-      ctx.strokeStyle = C.shotAlly.mage;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = C.explosionRing;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(fx.x, fx.y, fx.radius, 0, Math.PI * 2);
       ctx.stroke();
@@ -231,14 +499,60 @@
 
     if (fx.kind === 'griffin') {
       var W = PD.config.world.width;
-      var p = 1 - k;
+      var prog = 1 - k;
       var size = fx.size || 90;
-      var gx = W - p * (W + size);
-      var gy = fx.y - size / 2;
-      fill(ctx, C.griffinBody, gx, gy, size, size);
-      fill(ctx, C.griffinWing, gx, gy, size, size * 0.25);
-      fill(ctx, C.griffinEye, gx + size * 0.3, gy + size * 0.45, size * 0.4, size * 0.12);
+      var gx = W - prog * (W + size);
+      drawGriffin(ctx, gx, fx.y, size);
     }
+  }
+
+  // Грифон: крупный силуэт птицы — тело, крылья, голова с клювом, хвост (летит влево).
+  function drawGriffin(ctx, x, cy, size) {
+    var u = size / 90;
+    var cx = x + size / 2;
+    // крылья (верхнее и нижнее)
+    ctx.fillStyle = C.griffinWing;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 6 * u);
+    ctx.lineTo(cx - 40 * u, cy - 46 * u);
+    ctx.lineTo(cx + 22 * u, cy - 30 * u);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + 4 * u);
+    ctx.lineTo(cx - 28 * u, cy + 40 * u);
+    ctx.lineTo(cx + 20 * u, cy + 28 * u);
+    ctx.closePath();
+    ctx.fill();
+    // тело
+    ctx.fillStyle = C.griffinBody;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 34 * u, 15 * u, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // голова и клюв (влево)
+    ctx.beginPath();
+    ctx.arc(cx - 32 * u, cy - 6 * u, 12 * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = C.griffinBeak;
+    ctx.beginPath();
+    ctx.moveTo(cx - 42 * u, cy - 10 * u);
+    ctx.lineTo(cx - 62 * u, cy - 2 * u);
+    ctx.lineTo(cx - 42 * u, cy + 2 * u);
+    ctx.closePath();
+    ctx.fill();
+    // хвост
+    ctx.fillStyle = C.griffinBody;
+    ctx.beginPath();
+    ctx.moveTo(cx + 30 * u, cy - 4 * u);
+    ctx.lineTo(cx + 54 * u, cy - 16 * u);
+    ctx.lineTo(cx + 48 * u, cy + 10 * u);
+    ctx.closePath();
+    ctx.fill();
+    // глаз
+    ctx.fillStyle = C.griffinEye;
+    ctx.beginPath();
+    ctx.arc(cx - 35 * u, cy - 9 * u, 2.5 * u, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawScene(ctx, state) {
