@@ -17,7 +17,6 @@
     superHelmet: '#d9e0ea',
     superVisor: '#1d2129',
     ally: { mage: '#8e67d6', shooter: '#2fae9b', javelin: '#e08a2e' },
-    allyInner: 'rgba(0,0,0,0.28)',
     goblin: '#57a043',
     bossGoblin: '#2f6b28',
     dragon: '#c23b2e',
@@ -101,7 +100,22 @@
 
   function drawAlly(ctx, a) {
     fill(ctx, C.ally[a.type] || C.ally.shooter, a.x, a.y, a.w, a.h);
-    fill(ctx, C.allyInner, a.x + a.w / 2 - 5, a.y + a.h / 2 - 5, 10, 10);
+    // Буква типа: «М» (маг), «С» (стрелок), «К» (метатель копий).
+    var typeCfg = PD.config.allies.types[a.type];
+    if (typeCfg && typeCfg.letter) {
+      var cx = a.x + a.w / 2;
+      var cy = a.y + a.h / 2 + 1;
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+      ctx.strokeText(typeCfg.letter, cx, cy);
+      ctx.fillStyle = '#fff6e0';
+      ctx.fillText(typeCfg.letter, cx, cy);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
   }
 
   function drawSuperArcher(ctx, sa) {

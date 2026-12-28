@@ -16,7 +16,8 @@
       t.y += t.speed * dt;
       if (t.y + t.h >= lineY) {
         t.dead = true;
-        PD.effects.add(state, 'miss', t.x + t.w / 2, lineY, cfg.effects.missTtl);
+        PD.effects.add(state, 'miss', t.x + t.w / 2, lineY, cfg.effects.missTtl, { targetKind: t.kind });
+        PD.notices.add(state, t.kind === 'box' ? cfg.notices.texts.boxMissed : cfg.notices.texts.flaskMissed);
       }
     }
   }

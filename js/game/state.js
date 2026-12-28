@@ -22,6 +22,9 @@
       allies: [],
       projectiles: [],
       effects: [],
+      notices: [],
+      noticeSeq: 0,            // счётчик id уведомлений (для DOM-тостов)
+      clusterX: cfg.superArcher.startX + cfg.superArcher.w / 2, // якорь «кучки» союзников
       princess: PD.entities.createPrincess(),
       superArcher: PD.entities.createSuperArcher(),
       stats: { kills: 0, alliesRecruited: 0 },

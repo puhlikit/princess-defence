@@ -22,6 +22,7 @@
     PD.effects.add(state, 'griffin', cfg.world.width, cfg.griffin.y, cfg.griffin.effectTtl, {
       size: cfg.griffin.size
     });
+    PD.notices.add(state, cfg.notices.texts.griffin);
   }
 
   PD.griffin = { trigger: trigger };

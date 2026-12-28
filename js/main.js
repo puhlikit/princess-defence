@@ -19,6 +19,7 @@
     var gameoverUI = PD.gameover.create(document, function () {
       PD.state.reset(state);
     });
+    var notificationsUI = PD.notifications.create(document);
 
     function onResize() {
       canvasView.resize();
@@ -38,6 +39,7 @@
       PD.renderer.render(ctx, state);
       hud.update(state);
       gameoverUI.update(state);
+      notificationsUI.update(state);
     });
 
     // После возврата на вкладку не даём dt «прыгнуть».

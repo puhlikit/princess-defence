@@ -1,9 +1,27 @@
 /*
- * DOM-HUD: волна, HP Суперлучника (деления), счётчик убийств, число союзников,
+ * DOM-HUD: волна, HP Суперлучника (деления), счётчик убийств, состав кучи союзников,
  * полоска HP босса (видна только пока босс на экране). Пишет в DOM только при изменении.
  */
 (function (PD) {
   'use strict';
+
+  var ALLY_ORDER = ['mage', 'shooter', 'javelin'];
+
+  // Состав кучи: «2 мага, 1 стрелка»; пустая куча — «0».
+  function alliesText(state) {
+    var cfg = PD.config;
+    var counts = { mage: 0, shooter: 0, javelin: 0 };
+    for (var i = 0; i < state.allies.length; i++) {
+      var t = state.allies[i].type;
+      if (counts[t] !== undefined) counts[t] += 1;
+    }
+    var parts = [];
+    for (var k = 0; k < ALLY_ORDER.length; k++) {
+      var type = ALLY_ORDER[k];
+      if (counts[type] > 0) parts.push(counts[type] + ' ' + cfg.allies.types[type].gen);
+    }
+    return parts.length ? parts.join(', ') : '0';
+  }
 
   function create(doc) {
     var elWave = doc.getElementById('hud-wave-value');
@@ -17,7 +35,7 @@
     var lastWave = -1;
     var lastHp = -1;
     var lastKills = -1;
-    var lastAllies = -1;
+    var lastAlliesText = null;
     var lastBossKind = null;
     var lastBossRatio = -1;
     var pips = [];
@@ -92,9 +110,10 @@
         lastKills = state.stats.kills;
       }
 
-      if (state.allies.length !== lastAllies) {
-        elAllies.textContent = String(state.allies.length);
-        lastAllies = state.allies.length;
+      var aText = alliesText(state);
+      if (aText !== lastAlliesText) {
+        elAllies.textContent = aText;
+        lastAlliesText = aText;
       }
 
       updateBoss(state);
@@ -103,5 +122,5 @@
     return { update: update };
   }
 
-  PD.hud = { create: create };
+  PD.hud = { create: create, alliesText: alliesText };
 })(globalThis.PD = globalThis.PD || {});

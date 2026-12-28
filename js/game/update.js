@@ -31,6 +31,7 @@
       PD.enemies.update(state, dt);
       PD.targets.update(state, dt);
       PD.combat.resolve(state);
+      PD.notices.update(state, dt);
       PD.effects.update(state, dt);
       cleanup(state);
       PD.waves.checkComplete(state);

@@ -22,14 +22,15 @@
     };
   }
 
-  function createAlly(type, slotIndex) {
+  // clusterX — текущий центр «кучки»; союзник встаёт на слот относительно него.
+  function createAlly(type, slotIndex, clusterX) {
     var c = cfg().allies;
     var slot = c.slots[slotIndex];
     return {
       kind: 'ally',
       type: type,
       slot: slotIndex,
-      x: slot.x, y: slot.y, w: c.w, h: c.h,
+      x: clusterX + slot.dx - c.w / 2, y: slot.y, w: c.w, h: c.h,
       hp: 1, maxHp: 1,
       fireCooldown: 0
     };

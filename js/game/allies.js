@@ -14,8 +14,49 @@
     return Math.max(cfg.minFireInterval, cfg.allies.types[type].baseInterval / mult);
   }
 
+  // Куча следует за Суперлучником: якорь догоняет его центр с задержкой,
+  // союзники держат относительные смещения слотов вокруг якоря.
+  function updateCluster(state, dt) {
+    var cfg = PD.config;
+    var sa = state.superArcher;
+    var slots = cfg.allies.slots;
+
+    // Полуширина кучи (макс. смещение слота + полуширина союзника) и границы якоря.
+    var half = 0;
+    for (var s = 0; s < slots.length; s++) {
+      var a = Math.abs(slots[s].dx);
+      if (a > half) half = a;
+    }
+    half += cfg.allies.w / 2;
+    var minX = cfg.allies.clusterMargin + half;
+    var maxX = cfg.world.width - cfg.allies.clusterMargin - half;
+    if (maxX < minX) { minX = maxX = cfg.world.width / 2; }
+
+    var target = sa.x + sa.w / 2;
+    if (target < minX) target = minX;
+    if (target > maxX) target = maxX;
+
+    var maxStep = cfg.allies.clusterFollowSpeed * dt;
+    var dx = target - state.clusterX;
+    if (dx > maxStep) dx = maxStep;
+    if (dx < -maxStep) dx = -maxStep;
+    state.clusterX += dx;
+    if (state.clusterX < minX) state.clusterX = minX;
+    if (state.clusterX > maxX) state.clusterX = maxX;
+
+    for (var i = 0; i < state.allies.length; i++) {
+      var ally = state.allies[i];
+      var slot = slots[ally.slot];
+      ally.x = state.clusterX + slot.dx - ally.w / 2;
+      ally.y = slot.y;
+    }
+  }
+
   function update(state, dt) {
     var cfg = PD.config;
+
+    updateCluster(state, dt);
+
     var list = state.allies;
     for (var i = 0; i < list.length; i++) {
       var ally = list[i];
@@ -73,7 +114,7 @@
   function addAlly(state, type) {
     var slot = findFreeSlot(state);
     if (slot < 0) return null;
-    var ally = PD.entities.createAlly(type, slot);
+    var ally = PD.entities.createAlly(type, slot, state.clusterX);
     state.allies.push(ally);
     state.stats.alliesRecruited += 1;
     return ally;
@@ -101,6 +142,7 @@
 
   PD.allies = {
     update: update,
+    updateCluster: updateCluster,
     fireInterval: fireInterval,
     findFreeSlot: findFreeSlot,
     pickRandomType: pickRandomType,

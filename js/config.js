@@ -45,23 +45,38 @@
 
     allies: {
       w: 30, h: 30,
-      // Слоты «кучки» (левый верхний угол): передний ряд от центра, затем задний.
+      // Куча следует за Суперлучником с задержкой: якорь догоняет его центр с этой скоростью.
+      clusterFollowSpeed: 1800,
+      clusterMargin: 12,      // отступ кучи от краёв поля
+      /*
+       * Слоты «кучки»: dx — смещение центра слота относительно центра кучи (якоря),
+       * y — верхний край ряда. Порядок: передний ряд от центра, затем задний.
+       */
       slots: [
-        { x: 201, y: 533 }, { x: 249, y: 533 }, { x: 153, y: 533 }, { x: 297, y: 533 },
-        { x: 201, y: 581 }, { x: 249, y: 581 }, { x: 153, y: 581 }, { x: 297, y: 581 }
+        { dx: -24, y: 533 }, { dx: 24, y: 533 }, { dx: -72, y: 533 }, { dx: 72, y: 533 },
+        { dx: -24, y: 581 }, { dx: 24, y: 581 }, { dx: -72, y: 581 }, { dx: 72, y: 581 }
       ],
       typeWeights: { mage: 1, shooter: 1, javelin: 1 },
       types: {
-        mage: { baseInterval: 0.9, projectileSpeed: 800, aoeRadius: 70 },
-        shooter: { baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0 },
-        javelin: { baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0 }
+        mage: {
+          baseInterval: 0.9, projectileSpeed: 800, aoeRadius: 70,
+          name: 'маг', gen: 'мага', letter: 'М'
+        },
+        shooter: {
+          baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0,
+          name: 'стрелок', gen: 'стрелка', letter: 'С'
+        },
+        javelin: {
+          baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0,
+          name: 'метатель копий', gen: 'метателя копий', letter: 'К'
+        }
       }
     },
 
     goblin: {
       w: 28, h: 28,
       hp: 1,
-      speed: 55, speedPerWave: 3, maxSpeed: 95,
+      speed: 90, speedPerWave: 4, maxSpeed: 150,
       superArcherDamage: 1    // сколько HP снимает обычный гоблин с Суперлучника
     },
 
@@ -69,8 +84,8 @@
     flask: { w: 36, h: 40, hp: 12, speed: 16, spawnX: 404 },
 
     bosses: {
-      goblinKing: { name: 'Огромный гоблин', w: 96, h: 96, hp: 14, speed: 36, attackInterval: 1.0 },
-      dragon: { name: 'Дракон', w: 104, h: 104, hp: 18, speed: 42, attackInterval: 0.8 },
+      goblinKing: { name: 'Огромный гоблин', w: 96, h: 96, hp: 50, speed: 36, attackInterval: 1.0 },
+      dragon: { name: 'Дракон', w: 104, h: 104, hp: 70, speed: 42, attackInterval: 0.8 },
       hpGrowthPerRepeat: 0.4  // HP x (1 + 0.4 * k), k — сколько раз этот тип босса уже появлялся
     },
 
@@ -83,15 +98,27 @@
       unitTtl: 0.3
     },
 
+    // Уведомления (DOM-тосты): время жизни одного сообщения, с.
+    notices: {
+      ttl: 1.8,
+      texts: {
+        allyGot: 'Получен {name}!',
+        griffin: 'Грифон!',
+        heal: '+1 HP',
+        boxMissed: 'Бокс упущен',
+        flaskMissed: 'Колба упущена'
+      }
+    },
+
     waves: {
       firstDelay: 0.8,
-      intermission: 1.2,
+      intermission: 0.6,
       bossEvery: 5,
-      goblinBaseCount: 4,
-      goblinPerWave: 2,
-      spawnIntervalBase: 1.1,
-      spawnIntervalDecay: 0.04,
-      spawnIntervalMin: 0.35,
+      goblinBaseCount: 8,
+      goblinPerWave: 3,
+      spawnIntervalBase: 0.6,
+      spawnIntervalDecay: 0.05,
+      spawnIntervalMin: 0.25,
       spawnJitter: 0.2,
       spawnMarginX: 30,
       boxCountEarly: 1,

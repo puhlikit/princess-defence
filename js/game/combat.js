@@ -38,6 +38,7 @@
       PD.effects.add(state, 'allyJoin', placed.x + placed.w / 2, placed.y + placed.h / 2, cfg.effects.unitTtl, {
         allyType: type
       });
+      PD.notices.add(state, PD.notices.allyGotText(type));
       return;
     }
     // Все слоты кучи заняты — +1 HP Суперлучникy (потолок maxHp).
@@ -45,6 +46,7 @@
     if (sa.hp < sa.maxHp) {
       sa.hp += 1;
       PD.effects.add(state, 'heal', sa.x + sa.w / 2, sa.y - 6, cfg.effects.healTtl);
+      PD.notices.add(state, cfg.notices.texts.heal);
     }
   }
 
