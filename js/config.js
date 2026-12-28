@@ -79,8 +79,8 @@
 
     goblin: {
       w: 28, h: 28,
-      hp: 1,
-      speed: 90, speedPerWave: 4, maxSpeed: 150,
+      hp: 1,                  // базовое HP (волны 1–3); дальше ступени: 1 + floor((n - 1) / 3)
+      speed: 110, speedPerWave: 4, maxSpeed: 180,
       superArcherDamage: 1    // сколько HP снимает обычный гоблин с Суперлучника
     },
 
@@ -89,14 +89,14 @@
     // Бокс с прокачкой атакспида: отдельная моделька.
     upgradeBox: { w: 34, h: 34, hp: 4, speed: 20 },
     // Прокачка из бокса: глобальный множитель атакспида (Суперлучник + все союзники).
-    upgrade: { fireRateStep: 1.2, fireRateCap: 3.0 },
+    upgrade: { fireRateStep: 1.15, fireRateCap: 4.0 },
     // Колба с грифоном: спавнится по отдельному таймеру, не привязана к волне.
-    flask: { w: 36, h: 40, hp: 12, speed: 16, spawnX: 404, spawnMin: 25, spawnMax: 35 },
+    flask: { w: 36, h: 40, hp: 30, speed: 16, spawnX: 404, spawnMin: 25, spawnMax: 35 },
 
     bosses: {
-      goblinKing: { name: 'Огромный гоблин', w: 96, h: 96, hp: 50, speed: 36, attackInterval: 1.0 },
-      dragon: { name: 'Дракон', w: 104, h: 104, hp: 70, speed: 42, attackInterval: 0.8 },
-      hpGrowthPerRepeat: 0.4  // HP x (1 + 0.4 * k), k — сколько раз этот тип босса уже появлялся
+      goblinKing: { name: 'Огромный гоблин', w: 96, h: 96, hp: 120, speed: 36, attackInterval: 0.7 },
+      dragon: { name: 'Дракон', w: 104, h: 104, hp: 180, speed: 42, attackInterval: 0.6 },
+      hpGrowthFactor: 1.4  // HP x 1.4^k за каждый повтор типа (k — сколько раз тип уже появлялся)
     },
 
     griffin: { effectTtl: 0.8, size: 90, y: 240 },
@@ -126,9 +126,9 @@
       firstDelay: 0.8,
       intermission: 0.6,
       bossEvery: 5,
-      goblinBaseCount: 8,
-      goblinPerWave: 3,
-      spawnIntervalBase: 0.6,
+      goblinBaseCount: 10,
+      goblinPerWave: 4,
+      spawnIntervalBase: 0.4,
       spawnIntervalDecay: 0.05,
       spawnIntervalMin: 0.25,
       spawnJitter: 0.2,
@@ -136,7 +136,7 @@
       cageCountEarly: 1,
       cageCountLate: 2,
       cageLateFromWave: 3,
-      upgradeBoxChance: 0.5,
+      upgradeBoxChance: 0.7,
       bossSpawnT: 0.5,
       bossWaveGoblins: 3,
       bossWaveGoblinInterval: 0.9,

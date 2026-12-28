@@ -36,21 +36,24 @@
     };
   }
 
-  function createGoblin(x, speed) {
+  // hp — HP гоблина по ступеням волны (см. waves.goblinHpForWave); по умолчанию базовое.
+  function createGoblin(x, speed, hp) {
     var c = cfg().goblin;
+    var maxHp = hp || c.hp;
     return {
       kind: 'goblin', isBoss: false,
       x: x, y: -c.h, w: c.w, h: c.h,
-      hp: c.hp, maxHp: c.hp,
+      hp: maxHp, maxHp: maxHp,
       speed: speed,
       dead: false
     };
   }
 
   // kind: 'goblinKing' | 'dragon'; repeats — сколько раз этот тип босса уже появлялся.
+  // Рост мультипликативный: HP x 1.4^k за каждый повтор типа.
   function createBoss(kind, x, repeats) {
     var c = cfg().bosses[kind];
-    var hp = Math.round(c.hp * (1 + cfg().bosses.hpGrowthPerRepeat * repeats));
+    var hp = Math.round(c.hp * Math.pow(cfg().bosses.hpGrowthFactor, repeats));
     return {
       kind: kind, isBoss: true,
       x: x, y: -c.h, w: c.w, h: c.h,

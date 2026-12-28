@@ -77,11 +77,16 @@
     return items;
   }
 
+  // HP обычного гоблина по ступеням: волны 1–3 -> 1, 4–6 -> 2, 7–9 -> 3, 10–12 -> 4, ...
+  function goblinHpForWave(n) {
+    return 1 + Math.floor((n - 1) / 3);
+  }
+
   function spawnItem(state, item) {
     var cfg = PD.config;
     if (item.kind === 'goblin') {
       var speed = Math.min(cfg.goblin.maxSpeed, cfg.goblin.speed + cfg.goblin.speedPerWave * (state.wave - 1));
-      state.monsters.push(PD.entities.createGoblin(item.x, speed));
+      state.monsters.push(PD.entities.createGoblin(item.x, speed, goblinHpForWave(state.wave)));
     } else if (item.kind === 'cage') {
       // Тип союзника выбирается при спавне и виден в клетке.
       state.targets.push(PD.entities.createCage(item.x, PD.allies.pickRandomType()));
@@ -148,6 +153,7 @@
     update: update,
     checkComplete: checkComplete,
     buildPlan: buildPlan,
+    goblinHpForWave: goblinHpForWave,
     waveTargetsRemain: waveTargetsRemain,
     isBossWave: isBossWave,
     bossKindForWave: bossKindForWave

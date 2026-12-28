@@ -141,6 +141,8 @@
     fill(ctx, color, m.x, m.y, m.w, m.h);
     var band = Math.max(4, m.h * 0.18);
     fill(ctx, C.monsterBand, m.x, m.y + m.h - band, m.w, band);
+    // Полоска HP над повреждённым гоблином с HP > 1 (чтобы читались «2 попадания»); у боссов полоска в HUD.
+    if (!m.isBoss && m.hp < m.maxHp) drawHpBar(ctx, m.x, m.y - 7, m.w, 4, m.hp / m.maxHp);
   }
 
   function drawAlly(ctx, a) {
