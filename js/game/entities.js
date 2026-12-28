@@ -1,0 +1,100 @@
+/*
+ * Фабрики сущностей. Все сущности — простые объекты:
+ * x, y — левый верхний угол; w, h — размеры; dead — флаг удаления.
+ */
+(function (PD) {
+  'use strict';
+
+  function cfg() { return PD.config; }
+
+  function createPrincess() {
+    var c = cfg().princess;
+    return { kind: 'princess', x: c.x, y: c.y, w: c.w, h: c.h };
+  }
+
+  function createSuperArcher() {
+    var c = cfg().superArcher;
+    return {
+      kind: 'superArcher',
+      x: c.startX, y: c.y, w: c.w, h: c.h,
+      hp: c.startHp, maxHp: c.maxHp,
+      fireCooldown: 0
+    };
+  }
+
+  function createAlly(type, slotIndex) {
+    var c = cfg().allies;
+    var slot = c.slots[slotIndex];
+    return {
+      kind: 'ally',
+      type: type,
+      slot: slotIndex,
+      x: slot.x, y: slot.y, w: c.w, h: c.h,
+      hp: 1, maxHp: 1,
+      fireCooldown: 0
+    };
+  }
+
+  function createGoblin(x, speed) {
+    var c = cfg().goblin;
+    return {
+      kind: 'goblin', isBoss: false,
+      x: x, y: -c.h, w: c.w, h: c.h,
+      hp: c.hp, maxHp: c.hp,
+      speed: speed,
+      dead: false
+    };
+  }
+
+  // kind: 'goblinKing' | 'dragon'; repeats — сколько раз этот тип босса уже появлялся.
+  function createBoss(kind, x, repeats) {
+    var c = cfg().bosses[kind];
+    var hp = Math.round(c.hp * (1 + cfg().bosses.hpGrowthPerRepeat * repeats));
+    return {
+      kind: kind, isBoss: true,
+      x: x, y: -c.h, w: c.w, h: c.h,
+      hp: hp, maxHp: hp,
+      speed: c.speed,
+      attackInterval: c.attackInterval,
+      attackCooldown: 0,
+      atLine: false,
+      dead: false
+    };
+  }
+
+  function createBox(x) {
+    var c = cfg().box;
+    return { kind: 'box', x: x, y: -c.h, w: c.w, h: c.h, hp: c.hp, maxHp: c.hp, speed: c.speed, dead: false };
+  }
+
+  function createFlask(x) {
+    var c = cfg().flask;
+    return { kind: 'flask', x: x, y: -c.h, w: c.w, h: c.h, hp: c.hp, maxHp: c.hp, speed: c.speed, dead: false };
+  }
+
+  // spec: { owner, allyType, x, y, speed, damage, aoeRadius }
+  function createProjectile(spec) {
+    var p = cfg().projectile;
+    return {
+      kind: 'projectile',
+      owner: spec.owner,
+      allyType: spec.allyType || null,
+      x: spec.x, y: spec.y, w: p.w, h: p.h,
+      speed: spec.speed,
+      damage: spec.damage,
+      aoeRadius: spec.aoeRadius || 0,
+      dead: false
+    };
+  }
+
+  PD.entities = {
+    createPrincess: createPrincess,
+    createSuperArcher: createSuperArcher,
+    createAlly: createAlly,
+    createGoblin: createGoblin,
+    createBoss: createBoss,
+    createBox: createBox,
+    createFlask: createFlask,
+    createProjectile: createProjectile
+  };
+})(globalThis.PD = globalThis.PD || {});

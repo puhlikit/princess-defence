@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Оборона принцессы — этап 1</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="hud-cell">
+        <span class="hud-label">Волна</span>
+        <span id="hud-wave-value" class="hud-value">1</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">Суперлучник</span>
+        <span id="hud-hp-pips" class="pips"></span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">Убито</span>
+        <span id="hud-kills-value" class="hud-value">0</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">Союзники</span>
+        <span id="hud-allies-value" class="hud-value">0</span>
+      </div>
+    </header>
+
+    <div id="hud-boss" class="hud-boss is-hidden">
+      <span id="hud-boss-name" class="hud-boss-name">Босс</span>
+      <div class="boss-bar"><div id="hud-boss-fill" class="boss-bar-fill"></div></div>
+    </div>
+
+    <main id="stage">
+      <canvas id="game" width="480" height="800"></canvas>
+
+      <div id="subtitle" class="subtitle hidden"></div>
+
+      <div id="gameover" class="overlay hidden">
+        <div class="panel">
+          <h1 class="panel-title">Конец забега</h1>
+          <p class="panel-text">Монстры унесли принцессу…</p>
+          <ul class="panel-stats">
+            <li><span>Убито монстров</span><b id="go-kills">0</b></li>
+            <li><span>Волна</span><b id="go-wave">1</b></li>
+            <li><span>Время</span><b id="go-time">0:00</b></li>
+            <li><span>Набрано союзников</span><b id="go-allies">0</b></li>
+          </ul>
+          <button id="btn-restart" class="btn-restart" type="button">Заново</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/core/loop.js"></script>
+  <script defer src="js/game/entities.js"></script>
+  <script defer src="js/game/effects.js"></script>
+  <script defer src="js/game/targeting.js"></script>
+  <script defer src="js/game/allies.js"></script>
+  <script defer src="js/game/griffin.js"></script>
+  <script defer src="js/game/combat.js"></script>
+  <script defer src="js/game/superArcher.js"></script>
+  <script defer src="js/game/projectiles.js"></script>
+  <script defer src="js/game/enemies.js"></script>
+  <script defer src="js/game/targets.js"></script>
+  <script defer src="js/game/waves.js"></script>
+  <script defer src="js/game/cutscene.js"></script>
+  <script defer src="js/game/state.js"></script>
+  <script defer src="js/game/update.js"></script>
+  <script defer src="js/input/pointer.js"></script>
+  <script defer src="js/render/canvas.js"></script>
+  <script defer src="js/render/renderer.js"></script>
+  <script defer src="js/ui/hud.js"></script>
+  <script defer src="js/ui/gameover.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
