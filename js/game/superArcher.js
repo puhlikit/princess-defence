@@ -44,7 +44,8 @@
           x: laneX - pw / 2,
           y: sa.y - ph,
           speed: cfg.superArcher.projectileSpeed,
-          damage: 1
+          damage: 1,
+          target: target
         }));
         sa.fireCooldown = fireInterval(state);
       } else {

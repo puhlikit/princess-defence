@@ -29,6 +29,8 @@
       superArcher: PD.entities.createSuperArcher(),
       stats: { kills: 0, alliesRecruited: 0 },
       bossRepeats: { goblinKing: 0, dragon: 0 },
+      // Таймер спавна колбы с грифоном (не привязан к волне): первый — случайно 25–35 с.
+      flaskTimer: cfg.flask.spawnMin + Math.random() * (cfg.flask.spawnMax - cfg.flask.spawnMin),
       modifiers: {
         superArcher: { fireRateMultiplier: cfg.fireRate.superArcher },
         ally: { fireRateMultiplier: cfg.fireRate.ally }

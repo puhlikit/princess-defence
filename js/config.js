@@ -12,7 +12,7 @@
     // Гоблин (и босс) бьёт, когда его нижний край дошёл до этой горизонтали.
     defenseLineY: 544,
     // Полуширина колонны стрельбы: стрелок попадает по объектам, пересекающим его колонну.
-    laneHalfWidth: 12,
+    laneHalfWidth: 20,
 
     // Принцесса — декорация, её не атакуют.
     princess: { x: 205, y: 706, w: 70, h: 70 },
@@ -41,7 +41,11 @@
     },
     minFireInterval: 0.05,
 
-    projectile: { w: 6, h: 16 },
+    /*
+     * Снаряд: w/h — визуал; hitboxW/hitboxH — хитбокс (шире визуала, центрирован по снаряду);
+     * homingSpeed — лёгкий доворот к цели по X, ед/с.
+     */
+    projectile: { w: 10, h: 20, hitboxW: 22, hitboxH: 32, homingSpeed: 140 },
 
     allies: {
       w: 30, h: 30,
@@ -80,8 +84,14 @@
       superArcherDamage: 1    // сколько HP снимает обычный гоблин с Суперлучника
     },
 
-    box: { w: 34, h: 34, hp: 3, speed: 26 },
-    flask: { w: 36, h: 40, hp: 12, speed: 16, spawnX: 404 },
+    // Клетка с союзником: внутри виден союзник (тип выбирается при спавне).
+    cage: { w: 34, h: 34, hp: 3, speed: 26 },
+    // Бокс с прокачкой атакспида: отдельная моделька.
+    upgradeBox: { w: 34, h: 34, hp: 4, speed: 20 },
+    // Прокачка из бокса: глобальный множитель атакспида (Суперлучник + все союзники).
+    upgrade: { fireRateStep: 1.2, fireRateCap: 3.0 },
+    // Колба с грифоном: спавнится по отдельному таймеру, не привязана к волне.
+    flask: { w: 36, h: 40, hp: 12, speed: 16, spawnX: 404, spawnMin: 25, spawnMax: 35 },
 
     bosses: {
       goblinKing: { name: 'Огромный гоблин', w: 96, h: 96, hp: 50, speed: 36, attackInterval: 1.0 },
@@ -105,7 +115,9 @@
         allyGot: 'Получен {name}!',
         griffin: 'Грифон!',
         heal: '+1 HP',
-        boxMissed: 'Бокс упущен',
+        cageMissed: 'Клетка упущена',
+        upgradeBoxMissed: 'Бокс упущен',
+        upgradeGot: 'Скорость стрельбы ×{mult}!',
         flaskMissed: 'Колба упущена'
       }
     },
@@ -121,14 +133,14 @@
       spawnIntervalMin: 0.25,
       spawnJitter: 0.2,
       spawnMarginX: 30,
-      boxCountEarly: 1,
-      boxCountLate: 2,
-      boxLateFromWave: 3,
-      flaskChance: 0.2,
+      cageCountEarly: 1,
+      cageCountLate: 2,
+      cageLateFromWave: 3,
+      upgradeBoxChance: 0.5,
       bossSpawnT: 0.5,
       bossWaveGoblins: 3,
       bossWaveGoblinInterval: 0.9,
-      bossWaveBoxes: 1
+      bossWaveCages: 1
     },
 
     cutscene: {

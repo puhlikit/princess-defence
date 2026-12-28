@@ -28,6 +28,7 @@
     var elPips = doc.getElementById('hud-hp-pips');
     var elKills = doc.getElementById('hud-kills-value');
     var elAllies = doc.getElementById('hud-allies-value');
+    var elFireRate = doc.getElementById('hud-fire-rate-value');
     var elBoss = doc.getElementById('hud-boss');
     var elBossName = doc.getElementById('hud-boss-name');
     var elBossFill = doc.getElementById('hud-boss-fill');
@@ -36,6 +37,7 @@
     var lastHp = -1;
     var lastKills = -1;
     var lastAlliesText = null;
+    var lastFireRateText = null;
     var lastBossKind = null;
     var lastBossRatio = -1;
     var pips = [];
@@ -114,6 +116,14 @@
       if (aText !== lastAlliesText) {
         elAllies.textContent = aText;
         lastAlliesText = aText;
+      }
+
+      if (elFireRate) {
+        var frText = '×' + PD.notices.formatMult(state.modifiers.superArcher.fireRateMultiplier);
+        if (frText !== lastFireRateText) {
+          elFireRate.textContent = frText;
+          lastFireRateText = frText;
+        }
       }
 
       updateBoss(state);

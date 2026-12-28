@@ -63,9 +63,23 @@
     };
   }
 
-  function createBox(x) {
-    var c = cfg().box;
-    return { kind: 'box', x: x, y: -c.h, w: c.w, h: c.h, hp: c.hp, maxHp: c.hp, speed: c.speed, dead: false };
+  // Клетка с союзником: allyType выбирается при спавне (веса в config.allies.typeWeights).
+  function createCage(x, allyType) {
+    var c = cfg().cage;
+    return {
+      kind: 'cage',
+      x: x, y: -c.h, w: c.w, h: c.h,
+      hp: c.hp, maxHp: c.hp,
+      speed: c.speed,
+      allyType: allyType || null,
+      dead: false
+    };
+  }
+
+  // Бокс с прокачкой атакспида.
+  function createUpgradeBox(x) {
+    var c = cfg().upgradeBox;
+    return { kind: 'upgradeBox', x: x, y: -c.h, w: c.w, h: c.h, hp: c.hp, maxHp: c.hp, speed: c.speed, dead: false };
   }
 
   function createFlask(x) {
@@ -73,7 +87,8 @@
     return { kind: 'flask', x: x, y: -c.h, w: c.w, h: c.h, hp: c.hp, maxHp: c.hp, speed: c.speed, dead: false };
   }
 
-  // spec: { owner, allyType, x, y, speed, damage, aoeRadius }
+  // spec: { owner, allyType, x, y, speed, damage, aoeRadius, target }
+  // target — для лёгкого доворота снаряда (projectiles.js); хитбокс шире визуала.
   function createProjectile(spec) {
     var p = cfg().projectile;
     return {
@@ -81,9 +96,12 @@
       owner: spec.owner,
       allyType: spec.allyType || null,
       x: spec.x, y: spec.y, w: p.w, h: p.h,
+      hitboxW: p.hitboxW,
+      hitboxH: p.hitboxH,
       speed: spec.speed,
       damage: spec.damage,
       aoeRadius: spec.aoeRadius || 0,
+      target: spec.target || null,
       dead: false
     };
   }
@@ -94,7 +112,8 @@
     createAlly: createAlly,
     createGoblin: createGoblin,
     createBoss: createBoss,
-    createBox: createBox,
+    createCage: createCage,
+    createUpgradeBox: createUpgradeBox,
     createFlask: createFlask,
     createProjectile: createProjectile
   };

@@ -27,5 +27,21 @@
     return cfg.notices.texts.allyGot.replace('{name}', name);
   }
 
-  PD.notices = { add: add, update: update, allyGotText: allyGotText };
+  // Множитель атакспида для HUD и уведомлений: «1.2» (один знак после запятой).
+  function formatMult(v) {
+    return v.toFixed(1);
+  }
+
+  // Текст «Скорость стрельбы ×1.2!».
+  function upgradeGotText(mult) {
+    return PD.config.notices.texts.upgradeGot.replace('{mult}', formatMult(mult));
+  }
+
+  PD.notices = {
+    add: add,
+    update: update,
+    allyGotText: allyGotText,
+    formatMult: formatMult,
+    upgradeGotText: upgradeGotText
+  };
 })(globalThis.PD = globalThis.PD || {});

@@ -80,7 +80,8 @@
         y: ally.y - ph,
         speed: typeCfg.projectileSpeed,
         damage: 1,
-        aoeRadius: typeCfg.aoeRadius
+        aoeRadius: typeCfg.aoeRadius,
+        target: target
       }));
       ally.fireCooldown = fireInterval(state, ally.type);
     }

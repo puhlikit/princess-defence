@@ -21,8 +21,11 @@
     bossGoblin: '#2f6b28',
     dragon: '#c23b2e',
     monsterBand: 'rgba(0,0,0,0.22)',
-    box: '#a8794a',
-    boxEdge: '#6b4a28',
+    cageBg: 'rgba(0,0,0,0.35)',
+    cageBars: 'rgba(236,220,184,0.85)',
+    upgradeBox: '#b8862f',
+    upgradeBoxEdge: '#5f4318',
+    upgradeMark: '#fff2c8',
     flask: 'rgba(143,216,207,0.85)',
     flaskEdge: '#e3f4f0',
     shotSuper: '#f7e9a6',
@@ -68,25 +71,67 @@
     fill(ctx, C.archerLine, 0, ay, W, 1);
   }
 
+  // Буква на квадрате (союзник, клетка): «М» / «С» / «К».
+  function drawLetter(ctx, text, cx, cy, fontSize, fillColor) {
+    ctx.font = 'bold ' + fontSize + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.strokeText(text, cx, cy + 1);
+    ctx.fillStyle = fillColor || '#fff6e0';
+    ctx.fillText(text, cx, cy + 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  // Клетка с союзником: полупрозрачная решётка, внутри виден союзник (цвет + буква).
+  function drawCage(ctx, t) {
+    var typeCfg = PD.config.allies.types[t.allyType];
+    fill(ctx, C.cageBg, t.x, t.y, t.w, t.h);
+    var pad = 6;
+    fill(ctx, C.ally[t.allyType] || C.goblin, t.x + pad, t.y + pad, t.w - pad * 2, t.h - pad * 2);
+    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, t.x + t.w / 2, t.y + t.h / 2, 14);
+
+    ctx.strokeStyle = C.cageBars;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(t.x + 1, t.y + 1, t.w - 2, t.h - 2);
+    var bars = 4;
+    for (var i = 1; i < bars; i++) {
+      var bx = t.x + (t.w * i) / bars;
+      ctx.beginPath();
+      ctx.moveTo(bx, t.y + 2);
+      ctx.lineTo(bx, t.y + t.h - 2);
+      ctx.stroke();
+    }
+  }
+
+  // Бокс с прокачкой: отдельная моделька — янтарный ящик с шевроном вверх.
+  function drawUpgradeBox(ctx, t) {
+    fill(ctx, C.upgradeBox, t.x, t.y, t.w, t.h);
+    strokeBox(ctx, C.upgradeBoxEdge, t.x, t.y, t.w, t.h, 3);
+    var cx = t.x + t.w / 2;
+    var cy = t.y + t.h / 2;
+    ctx.strokeStyle = C.upgradeMark;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, cy + 6);
+    ctx.lineTo(cx, cy - 7);
+    ctx.lineTo(cx + 9, cy + 6);
+    ctx.stroke();
+  }
+
+  function drawFlask(ctx, t) {
+    fill(ctx, C.flask, t.x, t.y, t.w, t.h);
+    strokeBox(ctx, C.flaskEdge, t.x, t.y, t.w, t.h, 2);
+    fill(ctx, C.flaskEdge, t.x + t.w / 2 - 4, t.y - 5, 8, 6); // «горлышко»
+  }
+
   function drawTarget(ctx, t) {
     if (t.dead) return;
-    if (t.kind === 'box') {
-      fill(ctx, C.box, t.x, t.y, t.w, t.h);
-      strokeBox(ctx, C.boxEdge, t.x, t.y, t.w, t.h, 3);
-      // «обвязка» крест-накрест
-      ctx.strokeStyle = C.boxEdge;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(t.x + 3, t.y + 3);
-      ctx.lineTo(t.x + t.w - 3, t.y + t.h - 3);
-      ctx.moveTo(t.x + t.w - 3, t.y + 3);
-      ctx.lineTo(t.x + 3, t.y + t.h - 3);
-      ctx.stroke();
-    } else {
-      fill(ctx, C.flask, t.x, t.y, t.w, t.h);
-      strokeBox(ctx, C.flaskEdge, t.x, t.y, t.w, t.h, 2);
-      fill(ctx, C.flaskEdge, t.x + t.w / 2 - 4, t.y - 5, 8, 6); // «горлышко»
-    }
+    if (t.kind === 'cage') drawCage(ctx, t);
+    else if (t.kind === 'upgradeBox') drawUpgradeBox(ctx, t);
+    else drawFlask(ctx, t);
     if (t.hp < t.maxHp) drawHpBar(ctx, t.x, t.y - 8, t.w, 4, t.hp / t.maxHp);
   }
 
@@ -102,20 +147,7 @@
     fill(ctx, C.ally[a.type] || C.ally.shooter, a.x, a.y, a.w, a.h);
     // Буква типа: «М» (маг), «С» (стрелок), «К» (метатель копий).
     var typeCfg = PD.config.allies.types[a.type];
-    if (typeCfg && typeCfg.letter) {
-      var cx = a.x + a.w / 2;
-      var cy = a.y + a.h / 2 + 1;
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(0,0,0,0.7)';
-      ctx.strokeText(typeCfg.letter, cx, cy);
-      ctx.fillStyle = '#fff6e0';
-      ctx.fillText(typeCfg.letter, cx, cy);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-    }
+    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, a.x + a.w / 2, a.y + a.h / 2, 16);
   }
 
   function drawSuperArcher(ctx, sa) {
@@ -183,8 +215,9 @@
       return;
     }
 
-    if (fx.kind === 'allyDown' || fx.kind === 'archerHit' || fx.kind === 'allyJoin') {
-      var col = (fx.kind === 'allyJoin') ? (C.ally[fx.allyType] || '#ffffff') : C.danger;
+    if (fx.kind === 'allyDown' || fx.kind === 'archerHit' || fx.kind === 'allyJoin' || fx.kind === 'upgrade') {
+      var col = fx.kind === 'allyJoin' ? (C.ally[fx.allyType] || '#ffffff')
+        : (fx.kind === 'upgrade' ? C.upgradeMark : C.danger);
       ctx.globalAlpha = k * 0.8;
       ctx.fillStyle = col;
       ctx.beginPath();

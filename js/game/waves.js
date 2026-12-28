@@ -31,7 +31,8 @@
     return a.t - b.t;
   }
 
-  // План волны: массив { t, kind, x }. kind: 'goblin' | 'box' | 'flask' | 'goblinKing' | 'dragon'.
+  // План волны: массив { t, kind, x }. kind: 'goblin' | 'cage' | 'upgradeBox' | 'goblinKing' | 'dragon'.
+  // Колба с грифоном в план волны не входит (отдельный таймер в targets.js).
   function buildPlan(state, n) {
     var cfg = PD.config;
     var w = cfg.waves;
@@ -45,8 +46,11 @@
       for (i = 0; i < w.bossWaveGoblins; i++) {
         items.push({ t: gt + i * w.bossWaveGoblinInterval, kind: 'goblin', x: randomX(cfg.goblin.w) });
       }
-      for (i = 0; i < w.bossWaveBoxes; i++) {
-        items.push({ t: gt + 0.5 + i * 1.5, kind: 'box', x: randomX(cfg.box.w) });
+      for (i = 0; i < w.bossWaveCages; i++) {
+        items.push({ t: gt + 0.5 + i * 1.5, kind: 'cage', x: randomX(cfg.cage.w) });
+      }
+      if (Math.random() < w.upgradeBoxChance) {
+        items.push({ t: gt + 1.2, kind: 'upgradeBox', x: randomX(cfg.upgradeBox.w) });
       }
       items.sort(byTime);
       return items;
@@ -61,12 +65,12 @@
     }
 
     var total = Math.max(t, 1);
-    var boxCount = n >= w.boxLateFromWave ? w.boxCountLate : w.boxCountEarly;
-    for (i = 0; i < boxCount; i++) {
-      items.push({ t: rand(0.4, total), kind: 'box', x: randomX(cfg.box.w) });
+    var cageCount = n >= w.cageLateFromWave ? w.cageCountLate : w.cageCountEarly;
+    for (i = 0; i < cageCount; i++) {
+      items.push({ t: rand(0.4, total), kind: 'cage', x: randomX(cfg.cage.w) });
     }
-    if (Math.random() < w.flaskChance) {
-      items.push({ t: rand(0.3, 0.7) * total, kind: 'flask', x: cfg.flask.spawnX });
+    if (Math.random() < w.upgradeBoxChance) {
+      items.push({ t: rand(0.4, total), kind: 'upgradeBox', x: randomX(cfg.upgradeBox.w) });
     }
 
     items.sort(byTime);
@@ -78,10 +82,11 @@
     if (item.kind === 'goblin') {
       var speed = Math.min(cfg.goblin.maxSpeed, cfg.goblin.speed + cfg.goblin.speedPerWave * (state.wave - 1));
       state.monsters.push(PD.entities.createGoblin(item.x, speed));
-    } else if (item.kind === 'box') {
-      state.targets.push(PD.entities.createBox(item.x));
-    } else if (item.kind === 'flask') {
-      state.targets.push(PD.entities.createFlask(item.x));
+    } else if (item.kind === 'cage') {
+      // Тип союзника выбирается при спавне и виден в клетке.
+      state.targets.push(PD.entities.createCage(item.x, PD.allies.pickRandomType()));
+    } else if (item.kind === 'upgradeBox') {
+      state.targets.push(PD.entities.createUpgradeBox(item.x));
     } else {
       // Босс: HP растёт с каждым повторным появлением этого типа.
       var repeats = state.bossRepeats[item.kind] || 0;
@@ -111,12 +116,24 @@
     }
   }
 
-  // Вызывается после чистки списков: effects и снаряды в полёте волну не держат.
+  // Волну держат монстры, клетки и боксы прокачки; колба с грифоном волну не держит.
+  function waveTargetsRemain(state) {
+    var list = state.targets;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (t.dead) continue;
+      if (t.kind === 'flask') continue;
+      return true;
+    }
+    return false;
+  }
+
+  // Вызывается после чистки списков: effects, уведомления и снаряды в полёте волну не держат.
   function checkComplete(state) {
     var ws = state.waveState;
     if (ws.phase !== 'active') return false;
     if (ws.index < ws.plan.length) return false;
-    if (state.monsters.length > 0 || state.targets.length > 0) return false;
+    if (state.monsters.length > 0 || waveTargetsRemain(state)) return false;
 
     state.wave += 1;
     ws.phase = 'pause';
@@ -131,6 +148,7 @@
     update: update,
     checkComplete: checkComplete,
     buildPlan: buildPlan,
+    waveTargetsRemain: waveTargetsRemain,
     isBossWave: isBossWave,
     bossKindForWave: bossKindForWave
   };
