@@ -1,26 +1,13 @@
 /*
- * DOM-HUD: волна, HP Суперлучника (деления), счётчик убийств, состав кучи союзников,
+ * DOM-HUD: волна, HP Суперлучника (деления), счётчик убийств, число союзников,
  * полоска HP босса (видна только пока босс на экране). Пишет в DOM только при изменении.
  */
 (function (PD) {
   'use strict';
 
-  var ALLY_ORDER = ['mage', 'shooter', 'javelin'];
-
-  // Состав кучи: «2 мага, 1 стрелка»; пустая куча — «0».
+  // Число союзников в куче: «3» (пустая куча — «0»).
   function alliesText(state) {
-    var cfg = PD.config;
-    var counts = { mage: 0, shooter: 0, javelin: 0 };
-    for (var i = 0; i < state.allies.length; i++) {
-      var t = state.allies[i].type;
-      if (counts[t] !== undefined) counts[t] += 1;
-    }
-    var parts = [];
-    for (var k = 0; k < ALLY_ORDER.length; k++) {
-      var type = ALLY_ORDER[k];
-      if (counts[type] > 0) parts.push(counts[type] + ' ' + cfg.allies.types[type].gen);
-    }
-    return parts.length ? parts.join(', ') : '0';
+    return String(state.allies.length);
   }
 
   function create(doc) {

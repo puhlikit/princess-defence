@@ -70,27 +70,126 @@
     fill(ctx, C.archerLine, 0, ay, W, 1);
   }
 
-  // Буква на квадрате (союзник, клетка): «М» / «С» / «К» — подсказка типа.
-  function drawLetter(ctx, text, cx, cy, fontSize, fillColor) {
-    ctx.font = 'bold ' + fontSize + 'px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = C.allyLetterOutline;
-    ctx.strokeText(text, cx, cy + 1);
-    ctx.fillStyle = fillColor || C.allyLetter;
-    ctx.fillText(text, cx, cy + 1);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
+  // Силуэт союзника по типу (без букв); size — сторона условного бокса 30x30.
+  // маг — высокая шляпа с полями + мантия + посох с сияющим навершием;
+  // стрелок — округлый капюшон + плащ + арбалет перед телом;
+  // копейщик — шлем с обручем + длинное тонкое копьё по диагонали.
+  function drawAllyFigure(ctx, type, x, y, size) {
+    var k = size / 30;
+    var w = 30 * k;
+    var h = 30 * k;
+    var cx = x + w / 2;
+    var body = C.ally[type] || C.ally.shooter;
+    var detail = C.allyDetail[type] || C.allyDetail.shooter;
+
+    if (type === 'mage') {
+      // мантия (трапеция) и голова
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.moveTo(cx - 6 * k, y + 13 * k);
+      ctx.lineTo(cx + 6 * k, y + 13 * k);
+      ctx.lineTo(x + w - 1 * k, y + h);
+      ctx.lineTo(x + 1 * k, y + h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, y + 10 * k, 3.5 * k, 0, Math.PI * 2);
+      ctx.fill();
+      // высокая остроконечная шляпа с полями
+      fill(ctx, detail, cx - 10 * k, y + 8.5 * k, 20 * k, 2.5 * k);
+      ctx.fillStyle = detail;
+      ctx.beginPath();
+      ctx.moveTo(cx, y - 1 * k);
+      ctx.lineTo(cx + 6 * k, y + 8.5 * k);
+      ctx.lineTo(cx - 6 * k, y + 8.5 * k);
+      ctx.closePath();
+      ctx.fill();
+      // вертикальный посох с сияющим навершием (круг + лучи)
+      ctx.strokeStyle = detail;
+      ctx.lineWidth = Math.max(2, 3 * k);
+      ctx.beginPath();
+      ctx.moveTo(x + 26 * k, y + 9 * k);
+      ctx.lineTo(x + 26 * k, y + h);
+      ctx.stroke();
+      ctx.strokeStyle = C.staffGlow;
+      ctx.lineWidth = Math.max(1.2, 1.5 * k);
+      ctx.beginPath();
+      ctx.moveTo(x + 20 * k, y + 6 * k);
+      ctx.lineTo(x + 32 * k, y + 6 * k);
+      ctx.moveTo(x + 26 * k, y);
+      ctx.lineTo(x + 26 * k, y + 12 * k);
+      ctx.stroke();
+      ctx.fillStyle = C.staffGlow;
+      ctx.beginPath();
+      ctx.arc(x + 26 * k, y + 6 * k, 3.5 * k, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    if (type === 'shooter') {
+      // плащ
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8 * k, y + 12 * k);
+      ctx.lineTo(cx + 8 * k, y + 12 * k);
+      ctx.lineTo(x + w - 2 * k, y + h);
+      ctx.lineTo(x + 2 * k, y + h);
+      ctx.closePath();
+      ctx.fill();
+      // округлый капюшон и тёмный проём лица
+      ctx.fillStyle = detail;
+      ctx.beginPath();
+      ctx.arc(cx, y + 10 * k, 7.5 * k, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = C.figureShadow;
+      ctx.beginPath();
+      ctx.arc(cx, y + 10.5 * k, 4 * k, Math.PI, 0);
+      ctx.fill();
+      // арбалет перед телом: ложе + поперечная дуга
+      ctx.strokeStyle = detail;
+      ctx.lineWidth = Math.max(2, 3 * k);
+      ctx.beginPath();
+      ctx.moveTo(x + 2 * k, y + 21 * k);
+      ctx.lineTo(x + 25 * k, y + 21 * k);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1.5, 2 * k);
+      ctx.beginPath();
+      ctx.arc(x + 24 * k, y + 21 * k, 7 * k, -1.35, 1.35);
+      ctx.stroke();
+      return;
+    }
+
+    // копейщик: корпус, шлем с обручем, длинное тонкое копьё
+    fill(ctx, body, x + 8 * k, y + 14 * k, 14 * k, 16 * k);
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(cx, y + 9 * k, 5 * k, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = detail;
+    ctx.beginPath();
+    ctx.arc(cx, y + 9 * k, 6 * k, Math.PI, 0);
+    ctx.fill();
+    fill(ctx, detail, cx - 7 * k, y + 8.5 * k, 14 * k, 2.5 * k);
+    ctx.strokeStyle = detail;
+    ctx.lineWidth = Math.max(1.5, 2 * k);
+    ctx.beginPath();
+    ctx.moveTo(x + 3 * k, y + 29 * k);
+    ctx.lineTo(x + 26 * k, y + 1 * k);
+    ctx.stroke();
+    ctx.fillStyle = C.spearTip;
+    ctx.beginPath();
+    ctx.moveTo(x + 32.4 * k, y - 5.4 * k);
+    ctx.lineTo(x + 27.6 * k, y + 2.6 * k);
+    ctx.lineTo(x + 24.4 * k, y - 0.6 * k);
+    ctx.closePath();
+    ctx.fill();
   }
 
-  // Клетка с союзником: тёмная решётка (прутья), внутри — союзник своего типа и цвета.
+  // Клетка с союзником: тёмная решётка (прутья), внутри — силуэт союзника своего типа.
   function drawCage(ctx, t) {
-    var typeCfg = PD.config.allies.types[t.allyType];
     fill(ctx, C.cageBg, t.x, t.y, t.w, t.h);
-    var pad = 8;
-    fill(ctx, C.ally[t.allyType] || C.goblin, t.x + pad, t.y + pad, t.w - pad * 2, t.h - pad * 2);
-    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, t.x + t.w / 2, t.y + t.h / 2 + 1, 13);
+    var fig = 20;
+    drawAllyFigure(ctx, t.allyType, t.x + (t.w - fig) / 2, t.y + (t.h - fig) / 2 + 1, fig);
 
     // прутья: рамка + вертикальные + горизонтальная перекладина
     ctx.strokeStyle = C.cageBars;
@@ -256,74 +355,9 @@
     fill(ctx, C.dragonDark, x + w / 2 + 9, y - 6, 5, 10);
   }
 
-  // Союзники: разные силуэты по типу (буква М/С/К — подсказка).
+  // Союзники: три чётко разных силуэта по типу (букв нет).
   function drawAlly(ctx, a) {
-    var x = a.x, y = a.y, w = a.w, h = a.h;
-    var cx = x + w / 2;
-    var body = C.ally[a.type] || C.ally.shooter;
-    var detail = C.allyDetail[a.type] || C.allyDetail.shooter;
-    var typeCfg = PD.config.allies.types[a.type];
-
-    // базовый силуэт
-    fill(ctx, body, x + 3, y + 7, w - 6, h - 7);
-
-    if (a.type === 'mage') {
-      // остроконечная шляпа
-      ctx.fillStyle = detail;
-      ctx.beginPath();
-      ctx.moveTo(cx, y - 2);
-      ctx.lineTo(x + w - 4, y + 12);
-      ctx.lineTo(x + 4, y + 12);
-      ctx.closePath();
-      ctx.fill();
-      // посох с навершием
-      ctx.strokeStyle = detail;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(x + w - 4, y + 9);
-      ctx.lineTo(x + w - 4, y + h - 1);
-      ctx.stroke();
-      ctx.fillStyle = detail;
-      ctx.beginPath();
-      ctx.arc(x + w - 4, y + 6, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (a.type === 'shooter') {
-      // капюшон
-      ctx.fillStyle = detail;
-      ctx.beginPath();
-      ctx.arc(cx, y + 10, 8, Math.PI, 0);
-      ctx.fill();
-      // арбалет: ложе + дуга
-      ctx.strokeStyle = detail;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(x + 3, y + h - 8);
-      ctx.lineTo(x + w - 3, y + h - 8);
-      ctx.stroke();
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x + w - 6, y + h - 14);
-      ctx.lineTo(x + w - 6, y + h - 3);
-      ctx.stroke();
-    } else {
-      // копьё в руке: древко + наконечник
-      ctx.strokeStyle = detail;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(x + 4, y + h - 2);
-      ctx.lineTo(x + w - 6, y + 4);
-      ctx.stroke();
-      ctx.fillStyle = detail;
-      ctx.beginPath();
-      ctx.moveTo(x + w - 9, y + 1);
-      ctx.lineTo(x + w - 1, y + 1);
-      ctx.lineTo(x + w - 5, y + 9);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // буква типа: «М» (маг), «С» (стрелок), «К» (метатель копий)
-    if (typeCfg && typeCfg.letter) drawLetter(ctx, typeCfg.letter, cx, y + h / 2 + 4, 15);
+    drawAllyFigure(ctx, a.type, a.x, a.y, a.w);
   }
 
   // Суперлучник: рыцарь в шлеме — плащ/кольчуга, шлем с прорезью, дуга лука.

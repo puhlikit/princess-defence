@@ -62,18 +62,9 @@
       ],
       typeWeights: { mage: 1, shooter: 1, javelin: 1 },
       types: {
-        mage: {
-          baseInterval: 0.9, projectileSpeed: 800, aoeRadius: 70,
-          name: 'маг', gen: 'мага', letter: 'М'
-        },
-        shooter: {
-          baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0,
-          name: 'стрелок', gen: 'стрелка', letter: 'С'
-        },
-        javelin: {
-          baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0,
-          name: 'метатель копий', gen: 'метателя копий', letter: 'К'
-        }
+        mage: { baseInterval: 0.9, projectileSpeed: 800, aoeRadius: 70, name: 'маг' },
+        shooter: { baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0, name: 'стрелок' },
+        javelin: { baseInterval: 0.6, projectileSpeed: 800, aoeRadius: 0, name: 'метатель копий' }
       }
     },
 
@@ -186,8 +177,8 @@
       // союзники
       ally: { mage: '#8a63d8', shooter: '#2fa38f', javelin: '#d9862f' },
       allyDetail: { mage: '#c4a8ff', shooter: '#7fe0c8', javelin: '#ffc27a' },
-      allyLetter: '#fff6e0',
-      allyLetterOutline: 'rgba(0, 0, 0, 0.75)',
+      staffGlow: '#f4ecff',
+      figureShadow: 'rgba(4, 10, 14, 0.6)',
 
       // клетка и бокс прокачки
       cageBg: 'rgba(4, 12, 16, 0.62)',
