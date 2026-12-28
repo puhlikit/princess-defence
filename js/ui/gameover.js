@@ -1,6 +1,6 @@
 /*
- * Оверлей конца забега (счёт + «Заново») и субтитр катсцены.
- * Этап 1: реакция на state.phase ('playing' | 'cutscene' | 'gameover').
+ * Оверлей конца забега (счёт + «Заново» + «В меню») и субтитр катсцены.
+ * Реакция на state.phase ('menu' | 'playing' | 'pause' | 'cutscene' | 'gameover').
  */
 (function (PD) {
   'use strict';
@@ -12,19 +12,26 @@
     return m + ':' + (r < 10 ? '0' : '') + r;
   }
 
-  function create(doc, onRestart) {
+  function create(doc, onRestart, onMenu) {
     var overlay = doc.getElementById('gameover');
     var subtitle = doc.getElementById('subtitle');
     var elKills = doc.getElementById('go-kills');
     var elWave = doc.getElementById('go-wave');
     var elTime = doc.getElementById('go-time');
     var elAllies = doc.getElementById('go-allies');
+    var elFireRate = doc.getElementById('go-fire-rate');
     var btn = doc.getElementById('btn-restart');
+    var btnMenu = doc.getElementById('btn-to-menu');
 
     var lastPhase = null;
     var lastCaption = null;
 
     btn.addEventListener('click', function () { onRestart(); });
+    if (btnMenu) {
+      btnMenu.addEventListener('click', function () {
+        if (onMenu) onMenu();
+      });
+    }
 
     function setSubtitle(text) {
       if (text === lastCaption) return;
@@ -50,6 +57,9 @@
           elWave.textContent = String(state.wave);
           elTime.textContent = formatTime(state.time);
           elAllies.textContent = String(state.stats.alliesRecruited);
+          if (elFireRate) {
+            elFireRate.textContent = '×' + PD.notices.formatMult(state.modifiers.superArcher.fireRateMultiplier);
+          }
           overlay.classList.remove('hidden');
         }
       } else {

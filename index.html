@@ -29,6 +29,7 @@
         <span class="hud-label">Союзники</span>
         <span id="hud-allies-value" class="hud-value">0</span>
       </div>
+      <button id="btn-pause" class="btn-pause" type="button" disabled>Пауза</button>
     </header>
 
     <div id="hud-boss" class="hud-boss is-hidden">
@@ -43,6 +44,33 @@
 
       <div id="subtitle" class="subtitle hidden"></div>
 
+      <div id="menu" class="overlay hidden">
+        <div class="panel">
+          <h1 class="panel-title panel-title--big">Оборона принцессы</h1>
+          <p class="panel-text">Тёмное фэнтези · этап 1</p>
+          <div class="panel-actions">
+            <button id="btn-play" class="btn-primary" type="button">Играть</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pause" class="overlay hidden">
+        <div class="panel">
+          <h1 class="panel-title">Пауза</h1>
+          <ul class="panel-stats">
+            <li><span>Волна</span><b id="pause-wave">1</b></li>
+            <li><span>Убито монстров</span><b id="pause-kills">0</b></li>
+            <li><span>Время</span><b id="pause-time">0:00</b></li>
+            <li><span>Союзники</span><b id="pause-allies">0</b></li>
+            <li><span>Скорость стрельбы</span><b id="pause-fire-rate">×1.0</b></li>
+          </ul>
+          <div class="panel-actions">
+            <button id="btn-resume" class="btn-primary" type="button">Продолжить</button>
+            <button id="btn-pause-restart" class="btn-restart" type="button">Заново</button>
+          </div>
+        </div>
+      </div>
+
       <div id="gameover" class="overlay hidden">
         <div class="panel">
           <h1 class="panel-title">Конец забега</h1>
@@ -52,8 +80,12 @@
             <li><span>Волна</span><b id="go-wave">1</b></li>
             <li><span>Время</span><b id="go-time">0:00</b></li>
             <li><span>Набрано союзников</span><b id="go-allies">0</b></li>
+            <li><span>Скорость стрельбы</span><b id="go-fire-rate">×1.0</b></li>
           </ul>
-          <button id="btn-restart" class="btn-restart" type="button">Заново</button>
+          <div class="panel-actions">
+            <button id="btn-restart" class="btn-restart" type="button">Заново</button>
+            <button id="btn-to-menu" class="btn-restart" type="button">В меню</button>
+          </div>
         </div>
       </div>
     </main>
@@ -82,6 +114,7 @@
   <script defer src="js/ui/hud.js"></script>
   <script defer src="js/ui/gameover.js"></script>
   <script defer src="js/ui/notifications.js"></script>
+  <script defer src="js/ui/menu.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

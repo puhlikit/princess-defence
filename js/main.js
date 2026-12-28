@@ -1,5 +1,5 @@
 /*
- * Точка сборки: состояние, canvas, ввод, цикл, HUD, оверлей, рестарт.
+ * Точка сборки: состояние, canvas, ввод, цикл, HUD, оверлеи (меню/пауза/конец забега).
  * Единственное место связывания логики (js/game/*) с отрисовкой и DOM.
  */
 (function (PD) {
@@ -16,10 +16,17 @@
     PD.pointer.attach(canvasEl, function () { return state; });
 
     var hud = PD.hud.create(document);
-    var gameoverUI = PD.gameover.create(document, function () {
-      PD.state.reset(state);
-    });
+    var gameoverUI = PD.gameover.create(document,
+      function () { PD.state.reset(state); },            // «Заново» — полный сброс (фаза playing)
+      function () { PD.state.reset(state); state.phase = 'menu'; } // «В меню» из конца забега
+    );
     var notificationsUI = PD.notifications.create(document);
+    var menuUI = PD.menu.create(document, state, {
+      restart: function () { PD.state.reset(state); }    // «Заново» из паузы — полный сброс
+    });
+
+    // При загрузке открыто стартовое меню: забег не идёт до нажатия «Играть».
+    menuUI.openStart();
 
     function onResize() {
       canvasView.resize();
@@ -34,12 +41,16 @@
     onResize();
 
     var loop = PD.loop.createLoop(function (dt) {
-      PD.update.update(state, dt);
+      // В фазах menu / pause / gameover симуляция не тикает — update не вызывается.
+      if (state.phase === 'playing' || state.phase === 'cutscene') {
+        PD.update.update(state, dt);
+      }
       canvasView.applyTransform(ctx);
       PD.renderer.render(ctx, state);
       hud.update(state);
       gameoverUI.update(state);
       notificationsUI.update(state);
+      menuUI.update();
     });
 
     // После возврата на вкладку не даём dt «прыгнуть».
